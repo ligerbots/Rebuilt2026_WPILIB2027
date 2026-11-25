@@ -47,6 +47,10 @@ public class CompetitionAuto extends PeriodicOpMode {
     public CompetitionAuto(Robot robot) {
         m_robot = robot;
 
+        // failure in CTR code: if you don't have a default command, 
+        //  the Drivetrain Subsystem is NOT registered with the Scheduler, so no periodic()
+        CommandScheduler.getInstance().registerSubsystem(m_robot.getDrivetrain());
+        
         configureAutos();
     }
     
@@ -279,13 +283,13 @@ public class CompetitionAuto extends PeriodicOpMode {
         return Pose2d.ZERO;
     }    
 
-    public void updateAutoPreview() {
+    private void updateAutoPreview() {
         if (m_autoVisualizer != null) {
             m_autoVisualizer.update();
         }
     }
     
-    public void clearAutoPreview() {
+    private void clearAutoPreview() {
         if (m_autoVisualizer != null) {
             m_autoVisualizer.clear();
         }
