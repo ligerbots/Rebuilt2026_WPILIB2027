@@ -165,6 +165,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         super(drivetrainConstants, Robot.isSimulation() ? SIM_ODOMETRY_FREQUENCY_HZ : 0.0, modules);
         registerAlerts();
 
+        // failure in CTR code: if you don't have a default command, 
+        //  the Drivetrain Subsystem is NOT registered with the Scheduler, so no periodic()
+        // Force the registration no matter what
+        CommandScheduler.getInstance().registerSubsystem(this);
+
         // setupPathPlanner();
         if (Utils.isSimulation()) {
             startSimThread();

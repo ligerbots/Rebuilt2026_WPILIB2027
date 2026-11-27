@@ -46,10 +46,6 @@ public class CompetitionAuto extends PeriodicOpMode {
     /** The Robot instance is passed into the opmode via the constructor. */
     public CompetitionAuto(Robot robot) {
         m_robot = robot;
-
-        // failure in CTR code: if you don't have a default command, 
-        //  the Drivetrain Subsystem is NOT registered with the Scheduler, so no periodic()
-        CommandScheduler.getInstance().registerSubsystem(m_robot.getDrivetrain());
         
         configureAutos();
     }
