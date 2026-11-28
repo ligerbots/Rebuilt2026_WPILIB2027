@@ -4,15 +4,18 @@
 
 package first.robot.subsystems.shooter;
 
+import static org.wpilib.units.Units.Degrees;
+
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.measure.Angle;
 
 public class ShotValues {
     // NOTE: make them all private so that we can't change the values in the lookup tables
     // There was a bug where we adjusted values and the LUT changed. BAD!
     private double m_flyRPM;
     private double m_feedRPM;
-    private Rotation2d m_hoodAngle;
+    private Angle m_hoodAngle;
     private double m_timeOfFlight;
 
     /**
@@ -22,7 +25,7 @@ public class ShotValues {
      * @param m_hoodAngle  The hood angle as a Rotation2d object
      * @param timeOfFlight The time of flight for the shot
      */
-    public ShotValues(double flyRPM, double feedRPM, Rotation2d hoodAngle, double timeOfFlight) {
+    public ShotValues(double flyRPM, double feedRPM, Angle hoodAngle, double timeOfFlight) {
         m_flyRPM = flyRPM;
         m_feedRPM = feedRPM;
         m_hoodAngle = hoodAngle;
@@ -31,7 +34,7 @@ public class ShotValues {
 
     // constructor which takes degrees - simplifies the table build code
     public ShotValues(double flyRPM, double feedRPM, double hoodAngleDeg, double timeOfFlight) {
-        this(flyRPM, feedRPM, Rotation2d.fromDegrees(hoodAngleDeg), timeOfFlight);
+        this(flyRPM, feedRPM, Degrees.of(hoodAngleDeg), timeOfFlight);
     }
 
     public ShotValues(ShotValues other) {
@@ -49,7 +52,7 @@ public class ShotValues {
         return m_feedRPM;
     }
 
-    public Rotation2d getHoodAngle() {
+    public Angle getHoodAngle() {
         return m_hoodAngle;
     }
 
@@ -68,8 +71,7 @@ public class ShotValues {
     public static ShotValues interpolate(ShotValues start, ShotValues end, double ratio) {
         double interpolatedFlyRpm = MathUtil.lerp(start.m_flyRPM, end.m_flyRPM, ratio);
         double interpolatedFeedRPM = MathUtil.lerp(start.m_feedRPM, end.m_feedRPM, ratio);
-        double interpolatedHoodAngleDeg = MathUtil.lerp(start.m_hoodAngle.getDegrees(), end.m_hoodAngle.getDegrees(),
-                ratio);
+        double interpolatedHoodAngleDeg = MathUtil.lerp(start.m_hoodAngle.in(Degrees), end.m_hoodAngle.in(Degrees), ratio);
         double interpolatedTimeOfFlight = MathUtil.lerp(start.m_timeOfFlight, end.m_timeOfFlight, ratio);
         return new ShotValues(interpolatedFlyRpm, interpolatedFeedRPM, interpolatedHoodAngleDeg,
                 interpolatedTimeOfFlight);

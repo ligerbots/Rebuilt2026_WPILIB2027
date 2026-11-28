@@ -4,8 +4,9 @@
 
 package first.robot.subsystems.shooter;
 
+import static org.wpilib.units.Units.Degrees;
+
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Distance;
 
@@ -66,7 +67,7 @@ public class Shooter extends SubsystemBase {
     */
     public void stop() {
         m_flywheel.stop();
-        m_hood.setAngle(Rotation2d.ZERO);
+        m_hood.setAngle(Degrees.of(0));
     }
     
     public boolean onTarget() {
@@ -129,7 +130,7 @@ public class Shooter extends SubsystemBase {
         ShotValues shotValues = new ShotValues(
             tableValues.getFlyRPM() * m_flyFudge, 
             tableValues.getFeedRPM() * m_feedFudge,
-            tableValues.getHoodAngle().plus(Rotation2d.fromDegrees(m_hoodFudgeDegree)),
+            tableValues.getHoodAngle().plus(Degrees.of(m_hoodFudgeDegree)),
             tableValues.getTimeOfFlight());
 
         return shotValues;

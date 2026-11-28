@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package first.robot.commands;
+import static org.wpilib.units.Units.Degrees;
 import static org.wpilib.units.Units.Meters;
 
 import java.util.function.Supplier;
@@ -124,7 +125,7 @@ public class Shoot extends Command {
         Telemetry.log("shoot/inTrenchZone", inTrench);
         if (inTrench) {
             //lower hood and stop feeder belts if robot is going under trench
-            m_shooter.getHood().setAngle(Rotation2d.ZERO);
+            m_shooter.getHood().setAngle(Degrees.of(0));
             m_feeder.stopFeederBelts();
             return; 
         }
@@ -456,7 +457,7 @@ public class Shoot extends Command {
     private ShotValues testShotValues() {
         return new ShotValues(
                 m_flywheelTestRpm.get(), m_kickerTestRpm.get(),
-                Rotation2d.fromDegrees(m_hoodTestAngle.get()),
+                Degrees.of(m_hoodTestAngle.get()),
                 TEST_TIME_OF_FLIGHT_SEC);
     }
     
