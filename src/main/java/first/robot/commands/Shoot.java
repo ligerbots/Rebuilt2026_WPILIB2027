@@ -12,7 +12,6 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.tunable.TunableBoolean;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
 
@@ -20,9 +19,9 @@ import first.robot.FieldConstants;
 import first.robot.subsystems.shooter.Shooter;
 import first.robot.subsystems.shooter.Shooter.ShotType;
 import first.robot.subsystems.shooter.ShooterFeeder;
+import first.robot.subsystems.shooter.ShotValues;
 import first.robot.subsystems.shooter.Turret;
 import first.robot.utilities.HubShiftUtil;
-import first.robot.utilities.ShooterLookupTable.ShootValue;
 
 /**
 * Command that coordinates shooting at the hub target.
@@ -54,7 +53,7 @@ public class Shoot extends Command {
     // seem to need to scale the TOF numbers down
     private static final double TOF_SCALE = 0.75;
 
-    private static final double FLYWHEEL_SCALE = 0.98;
+    // private static final double FLYWHEEL_SCALE = 0.98;
 
     // for fixed shot only
     private final Translation2d m_fixedShotVector;
@@ -67,7 +66,7 @@ public class Shoot extends Command {
     private final TunableDouble m_hoodTestAngle = Tunables.addDouble("hood/testAngle", 0.0);
     private final TunableDouble m_flywheelTestRpm = Tunables.addDouble("flywheel/testRPM", 0.0);
     private final TunableDouble m_kickerTestRpm = Tunables.addDouble("kicker/testRPM", 0.0);
-    private final TunableBoolean m_inTrenchZone = Tunables.addBoolean("shoot/inTrenchZone", false);
+    // private final TunableBoolean m_inTrenchZone = Tunables.addBoolean("shoot/inTrenchZone", false);
 
     // Values for the trench-area lockout code
     // time to use when computing "danger" of velocity
@@ -144,19 +143,20 @@ public class Shoot extends Command {
             // Translation2d translationToTarget = Turret.getTranslationToGoal(robotPose, target);
         }
 
-        ShootValue shotValue;
+        ShotValues shotValues;
         if (m_shotType == ShotType.TEST) {
-            shotValue = testShotValue();
+            shotValues = testShotValues();
         } else {
-            shotValue = m_shooter.getShootValue(shotLookupDistance(robotPose, shotVector, effectiveShotType), effectiveShotType);
+            shotValues = m_shooter.getShotValue(shotLookupDistance(robotPose, shotVector, effectiveShotType), effectiveShotType);
         }
         
         Rotation2d angle = shotVector.getAngle().get();
-        shotValue.flyRPM *= FLYWHEEL_SCALE;
+        // don't bother now - should be in ShotTables anyway
+        // shotValues.flyRPM *= FLYWHEEL_SCALE;
 
         m_turret.setAngle(angle);
-        m_shooter.setShootValues(shotValue);
-        m_feeder.setKickerRPM(shotValue.feedRPM);
+        m_shooter.setShotValues(shotValues);
+        m_feeder.setKickerRPM(shotValues.getFeedRPM());
         
         Telemetry.log("shoot/shotAngle", angle.getDegrees());
 
@@ -390,7 +390,7 @@ public class Shoot extends Command {
 
         for (int i = 0; i < 20; i++) {
             double lookupDistance = shotLookupDistance(lookaheadPose, targetVector, effectiveShotType);
-            timeOfFlight = m_shooter.getShootValue(lookupDistance, effectiveShotType).timeOfFlight;
+            timeOfFlight = m_shooter.getShotValue(lookupDistance, effectiveShotType).getTimeOfFlight();
             // this is totally unsupported by real world!
             timeOfFlight *= TOF_SCALE;
             Translation2d offset = turretVelTotal.times(timeOfFlight);
@@ -450,8 +450,8 @@ public class Shoot extends Command {
                 : FieldConstants.PASSING_TARGET_RIGHT_BLUE;
     }
 
-    private ShootValue testShotValue() {
-        return new ShootValue(
+    private ShotValues testShotValues() {
+        return new ShotValues(
                 m_flywheelTestRpm.get(), m_kickerTestRpm.get(),
                 Rotation2d.fromDegrees(m_hoodTestAngle.get()),
                 TEST_TIME_OF_FLIGHT_SEC);

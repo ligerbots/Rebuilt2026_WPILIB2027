@@ -8,9 +8,6 @@ import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
 
-import first.robot.utilities.ShooterLookupTable;
-import first.robot.utilities.ShooterLookupTable.ShootValue;
-
 public class Shooter extends SubsystemBase {
     public enum ShotType {
         HUB,
@@ -21,13 +18,7 @@ public class Shooter extends SubsystemBase {
         FIXED    // fixed distance and turret heading
     }
     
-    private static final String HUB_LOOKUP_TABLE_FILE = "hub_shot_lookup_table.csv"; 
-    private static final String PASS_LOOKUP_TABLE_FILE = "pass_shot_lookup_table.csv";
-    private static final String OPPOSITE_ZONE_LOOKUP_TABLE_FILE = "opposite_zone_shot_lookup_table.csv";
-
-    private final ShooterLookupTable m_hubShotLookupTable;
-    private final ShooterLookupTable m_passShotLookupTable;
-    private final ShooterLookupTable m_oppositeZoneShotLookupTable;
+    private final ShotTables m_shotTables = new ShotTables();
 
     private boolean m_passNeutral = true;
 
@@ -45,22 +36,13 @@ public class Shooter extends SubsystemBase {
     private double m_hoodFudgeDegree = 0.0;
     private static final double HOOD_FUDGE_INCREMENT_DEGREES = 0.5;
     
-    private Hood m_hood;
-    private Flywheel m_flywheel;
+    private Hood m_hood = new Hood();
+    private Flywheel m_flywheel = new Flywheel();
 
     /**
-    * Constructs a Shooter subsystem with lookup tables for hub and shuttle shooting.
-    *
-    * @param hubLookupTableFileName the file name for the lookup table for hub shooting calculations
-    * @param shuttleLookupTableFileName the file name for the lookup table for shuttle shooting calculations
-    */
+     * Constructs a Shooter subsystem
+     */
     public Shooter() {
-        m_hubShotLookupTable = new ShooterLookupTable(HUB_LOOKUP_TABLE_FILE);
-        m_passShotLookupTable = new ShooterLookupTable(PASS_LOOKUP_TABLE_FILE);
-        m_oppositeZoneShotLookupTable = new ShooterLookupTable(OPPOSITE_ZONE_LOOKUP_TABLE_FILE);
-
-        m_hood = new Hood();
-        m_flywheel = new Flywheel();
     }
     
     @Override
@@ -90,10 +72,10 @@ public class Shooter extends SubsystemBase {
         return m_flywheel.onTarget() && m_hood.onTarget();
     }
 
-    public void setShootValues(ShootValue shootValues) {
+    public void setShotValues(ShotValues shotValues) {
         // Phase 2: Set shooter speed, and hood angle
-        m_flywheel.setRPM(shootValues.flyRPM);
-        m_hood.setAngle(shootValues.hoodAngle);
+        m_flywheel.setRPM(shotValues.getFlyRPM());
+        m_hood.setAngle(shotValues.getHoodAngle());
     }
 
     public void increaseFlyFudge() {
@@ -133,18 +115,22 @@ public class Shooter extends SubsystemBase {
     * 
     * @param distanceMeters The target distance in meters
     */
-    public ShootValue getShootValue(double distanceMeters, ShotType shotType) {
+    public ShotValues getShotValue(double distanceMeters, ShotType shotType) {
         // Calculate distance to target and retrieve shooter hood angle and speed from shot type.
         if (shotType == ShotType.PASS)
-            return m_passShotLookupTable.getShootValues(distanceMeters);
+            return m_shotTables.getPassShotValues(distanceMeters);
         if (shotType == ShotType.OPPOSITE_ZONE)
-            return m_oppositeZoneShotLookupTable.getShootValues(distanceMeters);
+            return m_shotTables.getOppositeZoneShotValues(distanceMeters);
 
-        ShootValue shootValue = m_hubShotLookupTable.getShootValues(distanceMeters);
-        shootValue.flyRPM *= m_flyFudge;
-        shootValue.feedRPM *= m_feedFudge;
-        shootValue.hoodAngle = shootValue.hoodAngle.plus(Rotation2d.fromDegrees(m_hoodFudgeDegree));
+        ShotValues tableValues = m_shotTables.getHubShotValues(distanceMeters);
 
-        return shootValue;
+        // Make a *copy* with the values including the fudge factors
+        ShotValues shotValues = new ShotValues(
+            tableValues.getFlyRPM() * m_flyFudge, 
+            tableValues.getFeedRPM() * m_feedFudge,
+            tableValues.getHoodAngle().plus(Rotation2d.fromDegrees(m_hoodFudgeDegree)),
+            tableValues.getTimeOfFlight());
+
+        return shotValues;
     }
 }
