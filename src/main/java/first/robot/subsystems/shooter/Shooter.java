@@ -7,6 +7,7 @@ package first.robot.subsystems.shooter;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.measure.Distance;
 
 public class Shooter extends SubsystemBase {
     public enum ShotType {
@@ -113,16 +114,16 @@ public class Shooter extends SubsystemBase {
     /**
     * Sets the target distance for the shooter to use when calculating ballistic parameters.
     * 
-    * @param distanceMeters The target distance in meters
+    * @param distance The target distance in meters
     */
-    public ShotValues getShotValue(double distanceMeters, ShotType shotType) {
+    public ShotValues getShotValue(Distance distance, ShotType shotType) {
         // Calculate distance to target and retrieve shooter hood angle and speed from shot type.
         if (shotType == ShotType.PASS)
-            return m_shotTables.getPassShotValues(distanceMeters);
+            return m_shotTables.getPassShotValues(distance);
         if (shotType == ShotType.OPPOSITE_ZONE)
-            return m_shotTables.getOppositeZoneShotValues(distanceMeters);
+            return m_shotTables.getOppositeZoneShotValues(distance);
 
-        ShotValues tableValues = m_shotTables.getHubShotValues(distanceMeters);
+        ShotValues tableValues = m_shotTables.getHubShotValues(distance);
 
         // Make a *copy* with the values including the fudge factors
         ShotValues shotValues = new ShotValues(

@@ -3,6 +3,8 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package first.robot.commands;
+import static org.wpilib.units.Units.Meters;
+
 import java.util.function.Supplier;
 
 import org.wpilib.command2.Command;
@@ -14,6 +16,7 @@ import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
+import org.wpilib.units.measure.Distance;
 
 import first.robot.FieldConstants;
 import first.robot.subsystems.shooter.Shooter;
@@ -389,7 +392,7 @@ public class Shoot extends Command {
         double timeOfFlight = 0;
 
         for (int i = 0; i < 20; i++) {
-            double lookupDistance = shotLookupDistance(lookaheadPose, targetVector, effectiveShotType);
+            Distance lookupDistance = shotLookupDistance(lookaheadPose, targetVector, effectiveShotType);
             timeOfFlight = m_shooter.getShotValue(lookupDistance, effectiveShotType).getTimeOfFlight();
             // this is totally unsupported by real world!
             timeOfFlight *= TOF_SCALE;
@@ -425,8 +428,8 @@ public class Shoot extends Command {
         return targetVector;
     }
 
-    private static double shotLookupDistance(Pose2d robotPose, Translation2d shotVector, ShotType effectiveShotType) {
-        return shotVector.getNorm();
+    private static Distance shotLookupDistance(Pose2d robotPose, Translation2d shotVector, ShotType effectiveShotType) {
+        return Meters.of(shotVector.getNorm());
     }
 
     private static Translation2d selectionBlueLocation(Pose2d robotPose) {
