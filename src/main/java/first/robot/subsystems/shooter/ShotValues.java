@@ -6,7 +6,6 @@ package first.robot.subsystems.shooter;
 
 import static org.wpilib.units.Units.Degrees;
 
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.units.measure.Angle;
 

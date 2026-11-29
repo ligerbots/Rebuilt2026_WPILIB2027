@@ -5,6 +5,8 @@
 package first.robot.subsystems.shooter;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Rotations;
 
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.DriverStationErrors;
@@ -15,6 +17,7 @@ import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.util.Units;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Current;
 
 import com.ctre.phoenix6.CANBus;
@@ -81,8 +84,8 @@ public class Turret extends SubsystemBase {
     
     // this is just the middle point of the full CRT range
     // include "1.0 *" to make sure it does floating point arithmetic
-    private static final Rotation2d CRT_POSITION_OFFSET = 
-            Rotation2d.fromRotations(1.0 * ENCODER_SMALL_TOOTH_COUNT * ENCODER_LARGE_TOOTH_COUNT / TURRET_TOOTH_COUNT / 2.0);
+    private static final Angle CRT_POSITION_OFFSET = 
+            Rotations.of(1.0 * ENCODER_SMALL_TOOTH_COUNT * ENCODER_LARGE_TOOTH_COUNT / TURRET_TOOTH_COUNT / 2.0);
     
     private Field2d m_field;
 
@@ -128,7 +131,7 @@ public class Turret extends SubsystemBase {
         m_turretMotor.getConfigurator().apply(talonFXConfigs);
         
         // double zeroPos = 0.0;
-        double zeroPos = getCRTAngle().getRotations() * TURRET_GEAR_RATIO;
+        double zeroPos = getCRTAngle().in(Rotations) * TURRET_GEAR_RATIO;
         m_turretMotor.setPosition(zeroPos);
 
         // NOTE: this must be done after zeroing the turret
@@ -158,7 +161,7 @@ public class Turret extends SubsystemBase {
     @Override
     public void periodic() {    
         double goal = getGoalDeg();
-        double currentAngle = getAngle().getDegrees();
+        double currentAngle = getAngle().in(Degrees);
 
         // Driver-facing status
         Telemetry.log("turret/currentAngle", currentAngle);
@@ -173,8 +176,8 @@ public class Turret extends SubsystemBase {
         Telemetry.log("turret/accelRPS2", m_turretMotor.getAcceleration().getValueAsDouble());
 
         // Values for testing and tuning
-        // Telemetry.log("turret/crtAngleRaw",getCRTAngleRaw().getDegrees());   
-        // Telemetry.log("turret/crtAngle",getCRTAngle().getDegrees());
+        // Telemetry.log("turret/crtAngleRaw",getCRTAngleRaw().in(Degrees));   
+        // Telemetry.log("turret/crtAngle",getCRTAngle().in(Degrees));
         
         // USE ME FOR TUNING ABSOLUTE ENCODER OFFSETS ONLY:
         // ChineseRemainder.smartDashboardLogABSOffsets(ENCODER_SMALL_TOOTH_COUNT, ENCODER_LARGE_TOOTH_COUNT, 
@@ -190,13 +193,13 @@ public class Turret extends SubsystemBase {
         m_turretFudgeDegrees -= TURRET_FUDGE_INCREMENT_DEGREES;
     }
     
-    public void setAngle(Rotation2d angle) {
+    public void setAngle(Angle angle) {
         // WARNING: this code is intended for a travel range with a dead zone
         // If we manage to get >360 travel, this need to be reworked
 
         // remember the requested angle, but in turret coordinates
         //   and mapped onto the range of travel
-        m_shootAngle = degreesModulus(angle.getDegrees() + m_turretFudgeDegrees - TURRET_HEADING_OFFSET_DEG);
+        m_shootAngle = degreesModulus(angle.in(Degrees) + m_turretFudgeDegrees - TURRET_HEADING_OFFSET_DEG);
     
         // for now, just limit angle to not go into the dead zone
         m_goalDeg = limitRotationDeg(m_shootAngle);
@@ -210,9 +213,9 @@ public class Turret extends SubsystemBase {
     }
     
     // get angle of turret
-    public Rotation2d getAngle(){
+    public Angle getAngle(){
         double rot = m_turretMotor.getPosition().getValueAsDouble() / TURRET_GEAR_RATIO + TURRET_HEADING_OFFSET_DEG / 360.0;
-        return Rotation2d.fromRotations(rot);
+        return Rotations.of(rot);
     }
        
     // private so we don't need to create a Rotation2d
@@ -227,7 +230,7 @@ public class Turret extends SubsystemBase {
     public boolean inDeadZone() {
         // wrap the error to +/- 180 - needed when the goal is ~0
         double goalErrDeg = MathUtil.inputModulus(m_shootAngle - m_goalDeg, -180.0, 180.0);
-        double positionErrDeg = MathUtil.inputModulus(getAngle().getDegrees() - getGoalDeg(), -180.0, 180.0);
+        double positionErrDeg = MathUtil.inputModulus(getAngle().in(Degrees) - getGoalDeg(), -180.0, 180.0);
 
         // return Math.abs(goalErrDeg) >= DEADZONE_TOLERANCE_DEG;
         return Math.abs(goalErrDeg) >= DEADZONE_TOLERANCE_DEG || Math.abs(positionErrDeg) >= SIDE_FLIP_TOLERANCE_DEG;
@@ -236,13 +239,13 @@ public class Turret extends SubsystemBase {
     public boolean isOnTarget() {
         // wrap the error to +/- 180 - needed when the goal is ~0
         double errorDeg = MathUtil.inputModulus(
-                getAngle().getDegrees() - getGoalDeg(),
+                getAngle().in(Degrees) - getGoalDeg(),
                 -180.0,
                 180.0);
         return Math.abs(errorDeg) < ANGLE_TOLERANCE_DEG; 
     }
     
-    private Rotation2d getCRTAngleRaw(){
+    private Angle getCRTAngleRaw(){
         return ChineseRemainder.findAngle(
                 m_thruboreSmall.getAbsolutePosition().getValueAsDouble() + ENCODER_SMALL_OFFSET_ROTATIONS,
                 ENCODER_SMALL_TOOTH_COUNT,
@@ -251,7 +254,7 @@ public class Turret extends SubsystemBase {
                 TURRET_TOOTH_COUNT);
     }
 
-    private Rotation2d getCRTAngle() {
+    private Angle getCRTAngle() {
         return getCRTAngleRaw().minus(CRT_POSITION_OFFSET);
     }
 
@@ -286,7 +289,7 @@ public class Turret extends SubsystemBase {
     //         setAngleDeg + 360.0
     //     };
         
-    //     double currentAngle = getAngle().getDegrees();
+    //     double currentAngle = getAngle().in(Degrees);
 
     //     double bestAngle = currentAngle;
     //     double shortestDistance = Double.MAX_VALUE;
@@ -314,7 +317,7 @@ public class Turret extends SubsystemBase {
 
         // rotate that into robot coordinates
         Translation2d robotToTargetRobot = robotToTargetField.rotateBy(robotPose.getRotation().unaryMinus());
-        // System.out.println("r2t_r " + robotPose.getRotation().getDegrees() + " = " + robotToTargetRobot);
+        // System.out.println("r2t_r " + robotPose.getRotation().in(Degrees) + " = " + robotToTargetRobot);
 
         // subtract off the turret offset
         Translation2d turretToTarget = robotToTargetRobot.minus(TURRET_OFFSET);

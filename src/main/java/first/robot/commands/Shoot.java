@@ -17,6 +17,7 @@ import org.wpilib.math.util.Units;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
+import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Distance;
 
 import first.robot.FieldConstants;
@@ -154,7 +155,7 @@ public class Shoot extends Command {
             shotValues = m_shooter.getShotValue(shotLookupDistance(robotPose, shotVector, effectiveShotType), effectiveShotType);
         }
         
-        Rotation2d angle = shotVector.getAngle().get();
+        Angle angle = shotVector.getAngle().get().getMeasure();
         // don't bother now - should be in ShotTables anyway
         // shotValues.flyRPM *= FLYWHEEL_SCALE;
 
@@ -162,7 +163,7 @@ public class Shoot extends Command {
         m_shooter.setShotValues(shotValues);
         m_feeder.setKickerRPM(shotValues.getFeedRPM());
         
-        Telemetry.log("shoot/shotAngle", angle.getDegrees());
+        Telemetry.log("shoot/shotAngle", angle.in(Degrees));
 
         if (!m_shooterOnTarget && m_shooter.onTarget()) {
             m_shooterOnTarget = true;
