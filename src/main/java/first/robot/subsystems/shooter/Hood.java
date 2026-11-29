@@ -5,10 +5,12 @@
 package first.robot.subsystems.shooter;
 
 import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Rotations;
 
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.Current;
 
 import com.ctre.phoenix6.CANBus;
@@ -86,7 +88,7 @@ public class Hood extends SubsystemBase {
     @Override
     public void periodic() {
         // Driver-facing status
-        Telemetry.log("hood/currentAngle", getAngle().getDegrees());
+        Telemetry.log("hood/currentAngle", getAngle().in(Degrees));
 
         // Commanded state
         Telemetry.log("hood/goalAngle", m_goalDeg);
@@ -95,16 +97,16 @@ public class Hood extends SubsystemBase {
         // Telemetry.log("hood/rawMotorAngle", m_motor.getPosition().getValueAsDouble());
     }
     
-    public void setAngle(Rotation2d angle) {
-        m_goalDeg = Math.clamp(angle.getDegrees(), MIN_ANGLE_DEG, MAX_ANGLE_DEG);
+    public void setAngle(Angle angle) {
+        m_goalDeg = Math.clamp(angle.in(Degrees), MIN_ANGLE_DEG, MAX_ANGLE_DEG);
 
         m_positionControl.Position = m_goalDeg / 360.0 / GEAR_RATIO;
         m_motor.setControl(m_positionControl);
     }
     
-    public Rotation2d getAngle() {
+    public Angle getAngle() {
         double rot = m_motor.getPosition().getValueAsDouble();
-        return Rotation2d.fromRotations(rot * GEAR_RATIO);
+        return Rotations.of(rot * GEAR_RATIO);
     }
     
     /**
@@ -114,7 +116,7 @@ public class Hood extends SubsystemBase {
     * @return true if hood is within tolerance, false otherwise
     */
     public boolean onTarget() {
-        double angleDeg = getAngle().getDegrees();
+        double angleDeg = getAngle().in(Degrees);
         return Math.abs(angleDeg - m_goalDeg) < ANGLE_TOLERANCE_DEG;
     }
 }
