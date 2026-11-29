@@ -5,7 +5,6 @@ import static org.wpilib.units.Units.Rotations;
 
 import java.util.Random;
 
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Angle;
 
