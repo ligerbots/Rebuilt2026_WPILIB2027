@@ -1,1 +1,4 @@
 distance(Inches),TurretFlywheelRPM,FeederFlywheelRPM,HoodAngle (degrees),Travel Time,Note
+
+** NOTE: in this branch, these files are not used. Everything is loaded in
+Shooter.ShotTables

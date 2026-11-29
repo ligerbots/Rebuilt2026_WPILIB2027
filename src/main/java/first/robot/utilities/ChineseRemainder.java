@@ -1,9 +1,12 @@
 package first.robot.utilities;
 
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Rotations;
+
 import java.util.Random;
 
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.telemetry.Telemetry;
+import org.wpilib.units.measure.Angle;
 
 /**
  * Implements Chinese Remainder Theorem to determine absolute encoder positions from two relative encoders
@@ -23,7 +26,7 @@ public class ChineseRemainder {
      * @param bigGearTeeth Number of teeth on the large gear
      * @return Absolute angle of the large gear
      */
-    public static Rotation2d findAngle(double rotationsEnc1, int totalTeeth1, double rotationsEnc2, int totalTeeth2, int bigGearTeeth) {
+    public static Angle findAngle(double rotationsEnc1, int totalTeeth1, double rotationsEnc2, int totalTeeth2, int bigGearTeeth) {
         // Convert encoder rotations to teeth count for easier calculation
 
         double rotatedTeeth1 = wrapRotation(rotationsEnc1) * totalTeeth1;
@@ -72,7 +75,7 @@ public class ChineseRemainder {
             teeth2Guess += totalTeeth2;
         }
 
-        return Rotation2d.fromRotations((bestN1 + bestN2) / 2.0 / bigGearTeeth);
+        return Rotations.of((bestN1 + bestN2) / 2.0 / bigGearTeeth);
     }
 
     /**
@@ -109,15 +112,15 @@ public class ChineseRemainder {
      * Runs automated tests to verify the Chinese Remainder Theorem implementation.
      */
     public static void runTests() {
-        testOverallAngle(Rotation2d.fromDegrees(10.0), 100, 11, 13);
-        testOverallAngle(Rotation2d.fromDegrees(45.0), 100, 13, 19);
-        testOverallAngle(Rotation2d.fromDegrees(90.35), 100, 11, 13);
-        testOverallAngle(Rotation2d.fromDegrees(180.0), 100, 11, 13);
-        testOverallAngle(Rotation2d.fromDegrees(385.87), 100, 11, 17);
+        testOverallAngle(Degrees.of(10.0), 100, 11, 13);
+        testOverallAngle(Degrees.of(45.0), 100, 13, 19);
+        testOverallAngle(Degrees.of(90.35), 100, 11, 13);
+        testOverallAngle(Degrees.of(180.0), 100, 11, 13);
+        testOverallAngle(Degrees.of(385.87), 100, 11, 17);
 
         // Test with encoder noise
-        testOverallAngle(Rotation2d.fromDegrees(359.0), 100, 11, 13, 5.0);
-        testOverallAngle(Rotation2d.fromDegrees(157.5), 100, 11, 13, 5.0);
+        testOverallAngle(Degrees.of(359.0), 100, 11, 13, 5.0);
+        testOverallAngle(Degrees.of(157.5), 100, 11, 13, 5.0);
     }
 
     /**
@@ -130,14 +133,14 @@ public class ChineseRemainder {
      * @param noiseDegrees Optional noise to add to encoder readings (degrees)
      */
     // Main gear 100 teeth
-    public static void testOverallAngle(Rotation2d bigNAngle, int bigNTeeth, int gear1teeth, int gear2teeth) {
+    public static void testOverallAngle(Angle bigNAngle, int bigNTeeth, int gear1teeth, int gear2teeth) {
         testOverallAngle(bigNAngle, bigNTeeth, gear1teeth, gear2teeth, 0.0);
     }
     
-    public static void testOverallAngle(Rotation2d bigNAngle, int bigNTeeth, int gear1teeth, int gear2teeth, double noiseDegrees) {
+    public static void testOverallAngle(Angle bigNAngle, int bigNTeeth, int gear1teeth, int gear2teeth, double noiseDegrees) {
         // Calculate expected encoder readings for the given big gear angle
-        double gear1remainder = (bigNAngle.getRotations() * bigNTeeth) % gear1teeth;
-        double gear2remainder = (bigNAngle.getRotations() * bigNTeeth) % gear2teeth;
+        double gear1remainder = (bigNAngle.in(Rotations) * bigNTeeth) % gear1teeth;
+        double gear2remainder = (bigNAngle.in(Rotations) * bigNTeeth) % gear2teeth;
 
         if (noiseDegrees > 0.0) {
             // could always do this, but saves some printing; cleaner output
@@ -151,12 +154,12 @@ public class ChineseRemainder {
         }
         
         // Reconstruct angle from simulated encoder readings
-        Rotation2d teeth = ChineseRemainder.findAngle(
+        Angle teeth = ChineseRemainder.findAngle(
                 gear1remainder / gear1teeth, gear1teeth,
                 gear2remainder / gear2teeth, gear2teeth, bigNTeeth);
 
-        System.out.println("Testing: " + bigNAngle.getDegrees() + " degrees with (" + gear1teeth + ","
-                + gear2teeth + "):   result = " + teeth.getDegrees() + " degrees");
+        System.out.println("Testing: " + bigNAngle.in(Degrees) + " degrees with (" + gear1teeth + ","
+                + gear2teeth + "):   result = " + teeth.in(Degrees) + " degrees");
     }
 
     public static void main(String[] args) {
