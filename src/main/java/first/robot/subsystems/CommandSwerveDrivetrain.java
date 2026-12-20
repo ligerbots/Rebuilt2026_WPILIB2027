@@ -18,7 +18,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.Notifier;
 import org.wpilib.system.RobotController;
 import org.wpilib.telemetry.Telemetry;
@@ -321,7 +321,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Pose2d pose = getPose();
         Translation2d target = Shoot.shotAutoTarget(pose);
         Translation2d turretToTarget = Turret.getTranslationToGoal(pose, target);
-        Telemetry.log("turret/distToShotTarget", Units.metersToInches(turretToTarget.getNorm()));
+        Telemetry.log("turret/distToShotTarget", UnitConversions.metersToInches(turretToTarget.getNorm()));
 
         Telemetry.log("drivetrain/pidgeonVelocityZWorld", getPigeon2().getAngularVelocityZWorld().getValueAsDouble());
 

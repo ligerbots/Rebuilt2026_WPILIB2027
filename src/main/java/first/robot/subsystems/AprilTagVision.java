@@ -41,7 +41,7 @@ import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
@@ -123,7 +123,7 @@ public class AprilTagVision {
             Telemetry.log("aprilTagVision/field", APRILTAG_FIELD.toString());
 
             // String fieldpath = Filesystem.getDeployDirectory().getPath() + "/" + CUSTOM_FIELD;
-            // m_aprilTagFieldLayout = new AprilTagFieldLayout(fieldpath);
+            // m_aprilTagFieldLayout = new Field(fieldpath);
             // Telemetry.log("aprilTagVision/field", CUSTOM_FIELD);
         } catch (UncheckedIOException e) {
             System.out.println("Unable to load AprilTag layout " + e.getMessage());
@@ -142,8 +142,8 @@ public class AprilTagVision {
             // Test Bot
             m_cameras = new Camera[] {
                     new Camera("ArducamFrontRight", new Transform3d(
-                            new Translation3d(Units.inchesToMeters(9.32), Units.inchesToMeters(-9.5),
-                                    Units.inchesToMeters(10.53)),
+                            new Translation3d(UnitConversions.inchesToMeters(9.32), UnitConversions.inchesToMeters(-9.5),
+                                    UnitConversions.inchesToMeters(10.53)),
                             new Rotation3d(0.0, Math.toRadians(-10), 0)
                                     .rotateBy(new Rotation3d(0, 0, Math.toRadians(12.5)))))
             };
@@ -152,18 +152,18 @@ public class AprilTagVision {
         {
             m_cameras = new Camera[] {
                     new Camera("ArducamBack", new Transform3d(
-                            new Translation3d(Units.inchesToMeters(-8.89), Units.inchesToMeters(-12.07),
-                                    Units.inchesToMeters(15.08)),
+                            new Translation3d(UnitConversions.inchesToMeters(-8.89), UnitConversions.inchesToMeters(-12.07),
+                                    UnitConversions.inchesToMeters(15.08)),
                             new Rotation3d(0.0, Math.toRadians(-10), 0)
                                     .rotateBy(new Rotation3d(0, 0, Math.toRadians(180.0))))),
                     new Camera("ArducamLeft", new Transform3d(
-                            new Translation3d(Units.inchesToMeters(-6.56), Units.inchesToMeters(12.87),
-                                    Units.inchesToMeters(17.27)),
+                            new Translation3d(UnitConversions.inchesToMeters(-6.56), UnitConversions.inchesToMeters(12.87),
+                                    UnitConversions.inchesToMeters(17.27)),
                             new Rotation3d(0.0, Math.toRadians(-10), 0)
                                     .rotateBy(new Rotation3d(0, 0, Math.toRadians(90.0))))),
                     new Camera("ArducamRight", new Transform3d(
-                            new Translation3d(Units.inchesToMeters(-4.94), Units.inchesToMeters(-12.75),
-                                    Units.inchesToMeters(14.74)),
+                            new Translation3d(UnitConversions.inchesToMeters(-4.94), UnitConversions.inchesToMeters(-12.75),
+                                    UnitConversions.inchesToMeters(14.74)),
                             new Rotation3d(0.0, Math.toRadians(-10), 0)
                                     .rotateBy(new Rotation3d(0, 0, Math.toRadians(-90.0)))))
             };
@@ -455,7 +455,7 @@ public class AprilTagVision {
             PhotonCameraSim camSim = new PhotonCameraSim(c.photonCamera, prop);
             // open web page with a simulate camera image. 
             camSim.enableDrawWireframe(true);
-            camSim.setMaxSightRange(Units.feetToMeters(15.0));
+            camSim.setMaxSightRange(UnitConversions.feetToMeters(15.0));
             m_visionSim.addCamera(camSim, c.robotToCam);
         }
 

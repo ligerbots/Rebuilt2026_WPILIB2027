@@ -14,7 +14,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.units.measure.Angle;
@@ -36,7 +36,7 @@ import first.robot.utilities.ChineseRemainder;
 
 public class Turret extends SubsystemBase {
     // public for the Shoot command - not the greatest, but a pain otherwise
-    public static final Translation2d TURRET_OFFSET = new Translation2d(Units.inchesToMeters(-2.5626),  Units.inchesToMeters(-4.875));
+    public static final Translation2d TURRET_OFFSET = new Translation2d(UnitConversions.inchesToMeters(-2.5626),  UnitConversions.inchesToMeters(-4.875));
     private static final double TURRET_HEADING_OFFSET_DEG = 180.0;
     private static final double ANGLE_TOLERANCE_DEG = 10.0;
 

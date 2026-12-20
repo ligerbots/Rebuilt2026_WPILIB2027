@@ -13,7 +13,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.tunable.TunableDouble;
 import org.wpilib.tunable.Tunables;
@@ -76,7 +76,7 @@ public class Shoot extends Command {
     // Values for the trench-area lockout code
     // time to use when computing "danger" of velocity
     private static final double TRENCH_SPEED_TIME_SEC = 1.0;
-    private static final double TRENCH_X_TOLERANCE = Units.inchesToMeters(12.0);
+    private static final double TRENCH_X_TOLERANCE = UnitConversions.inchesToMeters(12.0);
 
     private Shoot(Shooter shooter, Turret turret, ShooterFeeder feeder,
             Supplier<Pose2d> poseSupplier, Supplier<ChassisVelocities> speeds,
@@ -92,7 +92,7 @@ public class Shoot extends Command {
         m_shotType = shotType;
 
         // fixed shot only
-        m_fixedShotVector = new Translation2d(Units.inchesToMeters(shotDistanceInches), turretHeading);
+        m_fixedShotVector = new Translation2d(UnitConversions.inchesToMeters(shotDistanceInches), turretHeading);
     }
 
     public Shoot(Shooter shooter, Turret turret, ShooterFeeder feeder,
@@ -440,7 +440,7 @@ public class Shoot extends Command {
             double sign = 1.0;
             if (turret.getY() > FieldConstants.FIELD_WIDTH / 2.0)
                 sign = -1.0;
-            return turret.plus(new Translation2d(0.0, Units.inchesToMeters(sign*12.0)));
+            return turret.plus(new Translation2d(0.0, UnitConversions.inchesToMeters(sign*12.0)));
         }
         return FieldConstants.flipTranslation(robotPose.getTranslation());
     }

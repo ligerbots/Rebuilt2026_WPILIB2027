@@ -77,7 +77,7 @@ public class Robot extends TimedRobot {
     }
 
     @Override
-    public void disabledInit() {
+    public void disabledStart() {
         HubShiftUtil.disable();
     }
 
@@ -103,12 +103,12 @@ public class Robot extends TimedRobot {
     }
 
     @Override
-    public void disabledExit() {
+    public void disabledEnd() {
         m_robotContainer.clearAutoPreview();
     }
 
     @Override
-    public void autonomousInit() {
+    public void autonomousStart() {
         // double startT = Timer.getMonotonicTimestamp();
         m_autonomousCommand = m_robotContainer.getAutonomousCommand();
 
@@ -122,12 +122,12 @@ public class Robot extends TimedRobot {
     public void autonomousPeriodic() {}
 
     @Override
-    public void autonomousExit() {}
+    public void autonomousEnd() {}
 
     @Override
-    public void teleopInit() {
+    public void teleopStart() {
         HubShiftUtil.initialize();
-        // note: use this here, or in disabledExit(), but no need for both
+        // note: use this here, or in disabledEnd(), but no need for both
         // m_robotContainer.clearAutoPreview();
 
         if (m_autonomousCommand != null) {
@@ -139,10 +139,10 @@ public class Robot extends TimedRobot {
     public void teleopPeriodic() {}
 
     @Override
-    public void teleopExit() {}
+    public void teleopEnd() {}
 
     // @Override
-    // public void utilityInit() {
+    // public void utilityStart() {
     //     CommandScheduler.getInstance().cancelAll();
     // }
 
