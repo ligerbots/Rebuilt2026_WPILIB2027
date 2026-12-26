@@ -91,7 +91,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             state -> SignalLogger.writeString("SysIdTranslation_State", state.toString())
         ),
         new SysIdRoutine.Mechanism(
-            output -> setControl(m_translationCharacterization.withVolts(output)),
+            output -> setControl(m_translationCharacterization.withVoltage(output)),
             null,
             this
         )
@@ -108,7 +108,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             state -> SignalLogger.writeString("SysIdSteer_State", state.toString())
         ),
         new SysIdRoutine.Mechanism(
-            volts -> setControl(m_steerCharacterization.withVolts(volts)),
+            volts -> setControl(m_steerCharacterization.withVoltage(volts)),
             null,
             this
         )
@@ -257,7 +257,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 .withAlertable(module.getSteerMotor())
                 .withAlertable(module.getEncoder());
         }
-        deviceAlerts.withAlertable(getPigeon2());
+        deviceAlerts.withAlertable(getPigeon());
     }
 
     @SuppressWarnings("unused")
@@ -274,7 +274,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
 
         // Also, do the Pigeon
-        getPigeon2().optimizeBusUtilization();
+        getPigeon().optimizeBusUtilization();
     }
     
     /**
@@ -323,7 +323,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Translation2d turretToTarget = Turret.getTranslationToGoal(pose, target);
         Telemetry.log("turret/distToShotTarget", UnitConversions.metersToInches(turretToTarget.getNorm()));
 
-        Telemetry.log("drivetrain/pidgeonVelocityZWorld", getPigeon2().getAngularVelocityZWorld().getValueAsDouble());
+        Telemetry.log("drivetrain/pidgeonVelocityZWorld", getPigeon().getAngularVelocityZWorld().getValueAsDouble());
 
         /*
          * Periodically try to apply the operator perspective.
@@ -334,11 +334,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
          */
         if (!m_hasAppliedOperatorPerspective || RobotState.isDisabled()) {
             MatchState.getAlliance().ifPresent(allianceColor -> {
-                setOperatorForwardDirection(
-                    allianceColor == Alliance.RED
-                        ? RED_ALLIANCE_FORWARD_DIRECTION
-                        : BLUE_ALLIANCE_FORWARD_DIRECTION
-                );
+                setOperatorForwardDirection(allianceColor);
                 m_hasAppliedOperatorPerspective = true;
             });
         }
